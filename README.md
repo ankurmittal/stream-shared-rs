@@ -79,6 +79,10 @@ async fn main() {
 - Stream items must implement `Clone`
 - For thread safety, the stream and its items must be `Send` + `Sync`
 
+## Memory Usage
+
+Items stay in memory until every clone has advanced past them or been dropped. Because consumers progress independently without backpressure between them, a slow or idle clone will buffer unread items until it catches up or is dropped. Drop unused clones promptly once they are no longer needed.
+
 ## License
 
 Licensed under the Apache License, Version 2.0.

@@ -19,12 +19,13 @@ default = []
 
 [package.metadata.docs.rs]
 features = ["stats"]
+rustdoc-args = ["--cfg", "docsrs"]
 
 [lints.rust]
 warnings = "deny"
 
 [dependencies]
-futures-util = "0.3"
+futures-util = { version = "0.3", default-features = false, features = ["std"] }
 
 [dev-dependencies]
 criterion = { version = "0.5", features = ["async", "tokio"] }

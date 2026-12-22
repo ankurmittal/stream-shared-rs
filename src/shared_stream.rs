@@ -193,10 +193,11 @@ where
         }
     }
 
-    /// Returns the number of active clones of this stream, including the current instance.
+    /// Returns a [`Stats`](crate::stats::Stats) handle for inspecting runtime metrics of this
+    /// stream.
     ///
-    /// This method allows you to track how many shared consumers exist for the stream.
-    /// The count includes the current instance, so a value of 1 means there are no clones.
+    /// See [`Stats::active_clones`](crate::stats::Stats::active_clones) for details on how active
+    /// clones are counted.
     ///
     /// # Examples
     ///
@@ -249,6 +250,7 @@ where
             }
             Poll::Ready(None) => {
                 self.future.take();
+                self.size_hint = (0, Some(0));
                 #[cfg(feature = "stats")]
                 {
                     self.stats.decrement();
@@ -833,5 +835,24 @@ mod tests {
         }));
 
         assert!(read.is_err());
+    }
+
+    #[tokio::test]
+    async fn test_size_hint_becomes_exact_zero_after_exhaustion() {
+        let mut remaining = vec![1, 2].into_iter();
+        let inexact = stream::poll_fn(move |_| Poll::Ready(remaining.next()));
+        let mut shared = SharedStream::new(inexact);
+        let clone = shared.clone();
+
+        // poll_fn streams report an inexact size_hint of (0, None)
+        assert_eq!(shared.size_hint(), (0, None));
+        assert_eq!(clone.size_hint(), (0, None));
+
+        // Exhaust the original handle
+        while shared.next().await.is_some() {}
+
+        // Exhausted handle reports exact (0, Some(0)), while unexhausted clone keeps (0, None)
+        assert_eq!(shared.size_hint(), (0, Some(0)));
+        assert_eq!(clone.size_hint(), (0, None));
     }
 }
