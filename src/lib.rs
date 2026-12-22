@@ -113,6 +113,7 @@
 //!
 
 #![cfg_attr(docsrs, feature(doc_cfg))]
+#![warn(missing_docs)]
 
 mod ext;
 mod shared_stream;
@@ -122,6 +123,7 @@ pub use shared_stream::SharedStream;
 
 #[cfg_attr(docsrs, doc(cfg(feature = "stats")))]
 #[cfg(feature = "stats")]
+/// Runtime metrics for a [`SharedStream`].
 pub mod stats;
 
 #[cfg(doc)]
